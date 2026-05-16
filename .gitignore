@@ -1,0 +1,8 @@
+**/target/
+   **/.classpath
+   **/.project
+   **/.studio/
+   **/.mule/
+   **/bin/
+   .DS_Store
+   Thumbs.db

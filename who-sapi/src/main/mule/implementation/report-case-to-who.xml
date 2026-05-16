@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:jms="http://www.mulesoft.org/schema/mule/jms"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/jms http://www.mulesoft.org/schema/mule/jms/current/mule-jms.xsd">
+	
+    <flow name="post:\case:application\json:who-sapi-config">
+        <set-variable value="#[attributes.headers.'x-correlation-id' default &quot;&quot;]" doc:name="Set correlationId" doc:id="a9f188b3-3568-46a3-865a-e2de43d72948" variableName="correlationId" />
+		<logger level="INFO" doc:name="Start Log" doc:id="974a02b1-14e3-4973-aaeb-0b02418d196b" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "Started report covid case to who flow", payload: #[payload]'/>
+		<ee:transform doc:name="Prepare WHO Case Payload" doc:id="8f1c2d66-8439-4a0a-ab33-631e6d2cf3ea">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/xml
+---
+{
+	COVID_CASE: {
+		FIRST_NAME: payload.firstName,
+		LAST_NAME: payload.lastName,
+		PHONE: payload.phone,
+		EMAIL: payload.email,
+		DATE_OF_BIRTH: payload.dateOfBirth,
+		COUNTRY: payload.country
+	}
+}]]></ee:set-payload>
+            </ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="dynamicProperties" ><![CDATA[%dw 2.0
+output application/java
+---
+{
+	CASE_TYPE: payload.caseType
+}]]></ee:set-variable>
+			</ee:variables>
+        
+</ee:transform>
+		<flow-ref doc:name="Publish Covid Case To Who" doc:id="ad22ee07-f5ab-4d9a-9c2c-5eee39bca5bf" name="publish-covid-case-to-who"/>
+		<ee:transform doc:name="Set Response" doc:id="7a25951a-45b7-4b1c-9020-fb1577b6dffc" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	code: 200,
+	message: "Success",
+	description: "Case reported successfully",
+	dateTime: now() as String { format: "yyyy-MM-dd'T'HH:mm:ss'Z'" },
+	transactionId: vars.transactionId
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="3db06c41-3f54-4224-bd7f-6882c71c06fc" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "End report covid case to who flow", payload: #[payload]' />
+    
+</flow>
+	</mule>

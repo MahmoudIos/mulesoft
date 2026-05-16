@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	
+	    <flow name="get:\reports:uhub-sapi-config">
+        <set-variable value="#[attributes.headers.'x-correlation-id' default &quot;&quot;]" doc:name="Set correlationId" doc:id="3b107a4d-c1da-4720-be90-8b1ddedf37df" variableName="correlationId" />
+		<logger level="INFO" doc:name="Start Log" doc:id="dbd67a5d-1bdc-497a-82f5-dfb845436220" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "Started get covid case report"' />
+		<ee:transform doc:name="Prepare Dynamic query" doc:id="6d1ba220-dfb5-4709-98b6-0c7a43fffce1" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+{
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="reportsDynamicQuery" ><![CDATA[if (!isEmpty(attributes.queryParams.state))
+    "SELECT COUNT(*) AS COUNT, CASE_TYPE, STATE FROM CVD_CASE_MASTER WHERE STATE = '" ++ upper(attributes.queryParams.state) as String ++ "' GROUP BY CASE_TYPE, STATE"
+else
+    "SELECT COUNT(*) AS COUNT, CASE_TYPE, STATE FROM CVD_CASE_MASTER GROUP BY CASE_TYPE, STATE"]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="fetch-case-reports-sub-flow" doc:id="6f115361-f0dc-4550-9aaf-3ec3b59348db" name="fetch-case-reports-sub-flow"/>
+		<ee:transform doc:name="Prepare Response" doc:id="a949e7b6-5f9a-4f61-b767-564d48655c5e" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+fun casesByType(state, caseType) = 
+    sizeOf(payload filter (($.STATE == state as String) and ($.CASE_TYPE == caseType)))
+
+fun totalCases(state) = 
+    sizeOf(payload filter ($.STATE == state as String and $.CASE_TYPE != "vaccinated"))
+---
+payload groupBy ($.STATE) 
+pluck (value) ->
+{
+    state: value[0].STATE,
+    report: {
+        total: totalCases(value[0].STATE),
+        positive: casesByType(value[0].STATE, "positive"),
+        recovered: casesByType(value[0].STATE, "recovered"),
+        death: casesByType(value[0].STATE, "death"),
+        vaccinated: casesByType(value[0].STATE, "vaccinated")
+    }
+}
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="e960ba9a-045f-4c17-a304-4a20dde0f2bc" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "Ended get covid case report"' />
+    
+</flow>
+	</mule>

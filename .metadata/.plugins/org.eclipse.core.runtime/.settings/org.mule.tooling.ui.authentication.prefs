@@ -1,0 +1,3 @@
+eclipse.preferences.version=1
+org.mule.tooling.amc.apps={"userProjectMap"\:{"msali3"\:{"who-sapi"\:"{\\"applicationName\\"\:\\"who-dev-sapi\\",\\"muleRuntime\\"\:\\"4.11.3\:4e-java17\\",\\"properties\\"\:{\\"anypoint.platform.analytics_base_uri\\"\:\\"https\://analytics-ingest.anypoint.mulesoft.com\\",\\"anypoint.platform.client_id\\"\:\\"6fd76f23797a4d4d9bad6db7b7b3cd15\\",\\"anypoint.platform.client_secret\\"\:\\"f7ec28781a03429DAA1A0518dC56ff41\\",\\"env\\"\:\\"dev\\",\\"anypoint.platform.base_uri\\"\:\\"https\://anypoint.mulesoft.com\\",\\"api.id\\"\:\\"20880707\\",\\"enc.key\\"\:\\"abcdef0123456789\\"},\\"deploymentId\\"\:\\"d9c79926-036e-4415-8650-beb920368e81\\"}"}}}
+org.mule.tooling.ui.properties.enable.api.dependencies=true

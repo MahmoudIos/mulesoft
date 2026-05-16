@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:jms="http://www.mulesoft.org/schema/mule/jms" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/jms http://www.mulesoft.org/schema/mule/jms/current/mule-jms.xsd">
+	<sub-flow name="publish-covid-case-to-who" doc:id="7eb9247c-1084-4416-81f2-c5df6eed6814" >
+		<logger level="INFO" doc:name="Before Backend Call" doc:id="249eb0d9-ed7e-47ae-abe1-cab25b888427" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "Before publish case to who JMS", payload: #[payload], attributes: #[vars.dynamicProperties]' />
+		<jms:publish doc:name="Publish Case To WHO" doc:id="30f7d032-db72-4e01-8543-7017c0acc5c8" config-ref="JMS_Config" destination="${secure::jms.who.covid.case.queue}" >
+			<jms:message outboundContentType="application/xml" >
+				<jms:properties ><![CDATA[#[vars.dynamicProperties]]]></jms:properties>
+			</jms:message>
+		</jms:publish>
+		<logger level="INFO" doc:name="After Backend Call" doc:id="c0ff8468-32c0-46f5-be72-31a27015f93d" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "After publish case to who JMS", payload: #[payload], attributes: #[vars.dynamicProperties]' />
+	</sub-flow>
+</mule>

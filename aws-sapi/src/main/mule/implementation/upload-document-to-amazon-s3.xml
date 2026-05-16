@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:s3="http://www.mulesoft.org/schema/mule/s3"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/s3 http://www.mulesoft.org/schema/mule/s3/current/mule-s3.xsd">
+	
+
+	<flow name="post:\document:application\json:aws-sapi-config">
+        <set-variable value="#[attributes.headers.'x-correlation-id' default &quot;&quot;]" doc:name="Set correlationId" doc:id="d60c74b1-7fa9-42c3-a966-d9ee028ef57e" variableName="correlationId" />
+		<logger level="INFO" doc:name="Start Log" doc:id="da6b8ff3-a9ca-4342-ba4c-5dc297cd55e7" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "Started upload document to amazon S3 flow"' />
+		<ee:transform doc:name="Decode Base64 String To Document">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+import fromBase64 from dw::core::Binaries
+output application/octet-stream
+---
+fromBase64(payload.document)]]></ee:set-payload>
+            </ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="bucketName" ><![CDATA[%dw 2.0
+output application/java
+---
+payload.bucketName]]></ee:set-variable>
+				<ee:set-variable variableName="keyPath" ><![CDATA[%dw 2.0
+output application/java
+---
+payload.folderPath as String ++ "/" ++ payload.fileName as String]]></ee:set-variable>
+			</ee:variables>
+        
+</ee:transform>
+		<s3:put-object doc:name="Put Object" doc:id="53db66ec-f538-42a6-982a-994b351c1e72" bucketName="#[vars.bucketName]" key="#[vars.keyPath]" config-ref="Amazon_S3_Configuration"/>
+		<ee:transform doc:name="Set Response" doc:id="58feccbb-f9f8-427b-9809-64e083bcf457" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[output application/json
+---
+{
+	code: 200,
+	message: "Success",
+	description: "Document uploaded successfully",
+	dateTime: now() as String { format: "yyyy-MM-dd'T'HH:mm:ss'Z'" },
+	transactionId: vars.transactionId
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="a80d48ac-a333-48e6-92ce-f491a4a5067d" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "End upload document to amazon S3 flow"' />
+    
+</flow>
+	</mule>

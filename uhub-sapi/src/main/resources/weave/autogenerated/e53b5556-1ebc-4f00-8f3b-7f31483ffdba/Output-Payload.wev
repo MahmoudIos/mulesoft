@@ -1,0 +1,7 @@
+%dw 2.0
+
+type auto_e53b5556_1ebc_4f00_8f3b_7f31483ffdba_Output_Payload = {
+  caseID: String, 
+  _?: Any
+}
+

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	
+	    <flow name="put:\cases:application\json:uhub-sapi-config">
+        <set-variable value="#[attributes.headers.'x-correlation-id' default &quot;&quot;]" doc:name="Set correlationId" doc:id="c9784797-47da-48e0-993e-90c8628d2642" variableName="correlationId"/>
+		<logger level="INFO" doc:name="Start Log" doc:id="00c27889-1158-47be-976e-4981eb70b750" message="transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: Started flow update covid case flow, payload: #[payload]"/>
+		<ee:transform doc:name="Prepare Covid Case Payload" doc:id="22d47870-4266-42e3-8b8f-d05c28911e65" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+{
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="covidCasePayload" ><![CDATA[%dw 2.0
+output application/json
+var currentDate = now() as String { format: "yyyy-MM-dd" }
+---
+{
+	case_id:payload.caseID,
+	source: payload.source,
+	case_type: payload.caseType,
+	first_name: payload.firstName,
+	last_name: payload.lastName,
+	phone: payload.phone,
+	email: payload.email,
+	date_of_birth: payload.dateOfBirth as String {
+		format: "yyyy-MM-dd"
+	},
+	national_id: payload.nationalID,
+	national_id_type: payload.nationalIDType,
+	street_address: payload.address.streetAddress,
+	city: payload.address.city,
+	state: upper(payload.address.state),
+	postal: payload.address.postal,
+	country: payload.address.country,
+	create_date: currentDate,
+	update_date: currentDate,
+	create_by: "UHIS",
+	update_by: "UHIS"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="update-covid-case-sub-flow" doc:id="0fd1c474-fcc1-4db2-bfbc-b88b6e043ec0" name="update-covid-case-sub-flow" targetValue="#[vars.covidCasePayload]"/>
+		<ee:transform doc:name="Set Secuess Response" doc:id="ff0428e7-01c2-49b4-81fd-46a93d235074" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+if (payload.affectedRows > 0 ) {
+	caseID: vars.covidCasePayload.case_id
+} else {}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="0318b412-9803-4850-8edb-522ad56eaa90" message="transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: End flow update covid case flow, payload: #[payload]" />
+    
+</flow>
+	</mule>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Move element &apos;who-jms.xml&apos; to &apos;who-sapi/src/main/mule/subflows&apos;&#x0D;&#x0A;- Original project: &apos;who-sapi&apos;&#x0D;&#x0A;- Destination element: &apos;who-sapi/src/main/mule/subflows&apos;&#x0D;&#x0A;- Original element: &apos;who-jms.xml&apos;&#x0D;&#x0A;- Update references to refactored element" description="Move file" destination="/src\/main\/mule&lt;subflows" element1="src/main/mule/who-jms.xml" files="1" flags="589830" folders="0" id="org.eclipse.jdt.ui.move" policy="org.eclipse.jdt.ui.moveResources" qualified="false" references="true" stamp="1777725886136" units="0" version="1.0"/>
+</session>

@@ -1,0 +1,41 @@
+#%RAML 1.0 Library
+usage: Common data types library across all domains
+
+types:
+  error-response-type:
+    type: object
+    description: This type provides detailed information about errors in a generic format. All APIs should incorporate this object.
+    properties:
+      code:
+        type: integer
+        description: Error code that can be internal and referenced by additional documentation.
+        required: true
+      message:
+        type: string
+        description: Human-readable message describing the error or exception.
+        required: true
+      description:
+        type: string
+        description: Detailed explanation of the error or exception.
+        required: false
+      dateTime:
+        type: datetime
+        description: Date-time stamp when the error occurred.
+        required: true
+      transactionId:
+        type: string
+        description: Internal identifier of the failed transaction.
+        required: true
+
+  fieldValidationDatatype:
+    type: object
+    description: This type provides detailed information about validation errors in a generic format.
+    properties:
+      field:
+        type: string
+        description: Name of the field that failed validation.
+        required: true
+      description:
+        type: string
+        description: Human-readable message describing the validation error.
+        required: true

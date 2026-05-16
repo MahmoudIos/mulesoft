@@ -1,0 +1,8 @@
+http:
+  port: "8081"
+
+jms:
+  who.broker.url: "ssl://b-8e794ebf-bd8c-4d6c-922f-d7a9e33e6ebf-1.mq.us-east-1.amazonaws.com:61617"
+  who.username: "mahmoud"
+  who.password: "![UFjMvJOnPKQeI8bmkFum51ZXU1Nk5XeXHKKlQEH0+Rg=]"
+  who.covid.case.queue: "Q.WHO.COVID.CASE.REPORT"

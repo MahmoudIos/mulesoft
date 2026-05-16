@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	
+	
+
+    <flow name="post:\cases:application\json:covid-papi--config">
+        <set-variable value="#[attributes.headers.'x-correlation-id' default &quot;&quot;]" doc:name="Set correlationId" doc:id="d039e83e-221d-46bd-b819-2c0250fcc2a6" variableName="correlationId" />
+		<logger level="INFO" doc:name="Start Log" doc:id="b626812d-2a0f-4210-8e69-d1a4acddf4f7" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: Started register covid case flow, payload: #[payload]' />
+		<ee:transform doc:name="Set CovidPayload And National ID" doc:id="a102f6f6-bc29-4939-9368-ba80dcac4999">
+            <ee:message>
+            </ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="covidPayload" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	source: payload.source,
+	caseType: payload.caseType,
+	firstName: payload.firstName,
+	lastName: payload.lastName,
+	phone: payload.phone,
+	email: payload.email,
+	dateOfBirth: payload.dateOfBirth,
+	nationalID: payload.nationalID,
+	nationalIDType: payload.nationalIDType,
+	address: {
+		streetAddress: payload.address.streetAddress,
+		city: payload.address.city,
+		state: payload.address.state,
+		postal: payload.address.postal,
+		country: payload.address.country
+	}
+}]]></ee:set-variable>
+				<ee:set-variable variableName="identityDocument" ><![CDATA[payload.iDoc]]></ee:set-variable>
+				<ee:set-variable variableName="uhubHeaderParam" ><![CDATA[%dw 2.0
+output application/java
+---
+{
+	"client_id": Mule::p('ehub.sapi.client_id'),
+	"client_secret": Mule::p('ehub.sapi.client_secret'),
+	"x-transaction-id": vars.transactionId,
+	"x-correlation-id": vars.correlationId
+}]]></ee:set-variable>
+			</ee:variables>
+        
+</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="ec343ccc-bdb9-4e1a-ae3d-f17cbe0f3397" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: End register covid case flow, payload: #[payload]' />
+    
+</flow>
+	<sub-flow name="check-case-exist" doc:id="c14da55f-4232-49ba-8606-e9f6dd8af4cb" />
+	
+</mule>

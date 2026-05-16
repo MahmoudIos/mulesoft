@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;uhub-sapi/src/main/mule/uhub-sapi.xml&apos; to &apos;register-covide-case.xml&apos;" description="Rename resource &apos;uhub-sapi.xml&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/main/mule/uhub-sapi.xml" name="register-covide-case.xml" stamp="1775138399670" updateReferences="true"/>
+</session>

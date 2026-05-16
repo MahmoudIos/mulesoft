@@ -1,0 +1,10 @@
+http:
+  port: "8077"
+
+database:
+  uhub:
+    host: "serverless-europe-west4.sysp0000.db2.skysql.com"
+    port:  "4055"
+    user: "dbpgf03498019"
+    password: "![I6wd3Hk1vduBJcxKnSNtPexv9QdK29iyui+4InjI+Yg=]"
+    instance: "UHUB"

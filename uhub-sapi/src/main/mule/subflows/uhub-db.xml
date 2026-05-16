@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+
+	<sub-flow name="insert-covid-case-sub-flow" doc:id="e53b5556-1ebc-4f00-8f3b-7f31483ffdba" >
+		<logger level="INFO" doc:name="Start Log" doc:id="b4435de0-1910-47c7-a18a-44fe354f8f14" message="transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: Started insert covid case flow, payload: #[payload]"/>
+		<db:insert doc:name="Insert Covid Case Master" doc:id="38f6474c-5c1e-4f0b-907f-e4608c285539" config-ref="Database_Config" autoGenerateKeys="true">
+			<db:sql><![CDATA[INSERT INTO CVD_CASE_MASTER (
+  `SOURCE`, `CASE_TYPE`, `FIRST_NAME`, `LAST_NAME`, `PHONE`, `EMAIL`,
+  `DATE_OF_BIRTH`, `NATIONAL_ID`, `NATIONAL_ID_TYPE`,
+  `STREET_ADDRESS`, `CITY`, `STATE`, `POSTAL`, `COUNTRY`,
+  `CREATE_DATE`, `UPDATE_DATE`, `CREATE_BY`, `UPDATE_BY`
+)
+VALUES (
+  :source, :case_type, :first_name, :last_name, :phone, :email,
+  :date_of_birth,
+  :national_id, :national_id_type,
+  :street_address, :city, :state, :postal, :country,
+  :create_date, :update_date,
+  :create_by, :update_by
+);]]></db:sql>
+			<db:input-parameters><![CDATA[#[payload]]]></db:input-parameters>
+			<db:auto-generated-keys-column-names>
+				<db:auto-generated-keys-column-name value="CASE_ID" />
+			</db:auto-generated-keys-column-names>
+		</db:insert>
+		<logger level="INFO" doc:name="End Log" doc:id="1410a3f5-a9fc-47d7-a72f-8ab81d32a28e" message="transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: End insert covid case flow, payload: #[payload.generatedKeys.GENERATED_KEY]" />
+	</sub-flow>
+	<sub-flow name="update-covid-case-sub-flow" doc:id="3d90b35c-7785-4f55-a7eb-b0562558a788" >
+		<logger level="INFO" doc:name="Start Log" doc:id="7d994071-8c46-4b1c-8e82-827e33287215" message="transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: Started update covid case flow, payload: #[payload]" />
+		<db:update doc:name="update Covid Case Master" doc:id="5555d30d-01a7-4566-acdd-34256461576d" config-ref="Database_Config">
+			<db:sql ><![CDATA[UPDATE CVD_CASE_MASTER
+SET
+  `SOURCE` = :source,
+  `CASE_TYPE` = :case_type,
+  `FIRST_NAME` = :first_name,
+  `LAST_NAME` = :last_name,
+  `PHONE` = :phone,
+  `EMAIL` = :email,
+  `DATE_OF_BIRTH` = :date_of_birth,
+  `NATIONAL_ID` = :national_id,
+  `NATIONAL_ID_TYPE` = :national_id_type,
+  `STREET_ADDRESS` = :street_address,
+  `CITY` = :city,
+  `STATE` = :state,
+  `POSTAL` = :postal,
+  `COUNTRY` = :country,
+  `UPDATE_DATE` = :update_date,
+  `CREATE_BY` = :create_by,
+  `UPDATE_BY` = :update_by
+WHERE `CASE_ID` = :case_id;]]></db:sql>
+			<db:input-parameters ><![CDATA[#[vars.covidCasePayload]]]></db:input-parameters>
+		</db:update>
+		<logger level="INFO" doc:name="End Log" doc:id="e4839fc0-9e5b-4d95-9e5b-c64350a28ea8" message="transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: End update covid case flow, payload: #[payload.generatedKeys.GENERATED_KEY]" />
+	</sub-flow>
+	<sub-flow name="ferch-case-by-national-id-sub-flow" doc:id="d21cb463-3423-4fed-b61d-7871e432407f" >
+		<logger level="INFO" doc:name="Start Log" doc:id="5bff77b1-115b-4eb0-ae63-d1d6533f142f" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "Before fetching case by national id database call"' />
+		<db:select doc:name="Select Case by NationalID" doc:id="13df1e99-5634-49ec-8c90-441d384d6c27" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT
+    CASE_ID,
+    SOURCE,
+    CASE_TYPE,
+    FIRST_NAME,
+    LAST_NAME,
+    PHONE,
+    EMAIL,
+    DATE_OF_BIRTH,
+    NATIONAL_ID,
+    NATIONAL_ID_TYPE,
+    STREET_ADDRESS,
+    CITY,
+    STATE,
+    POSTAL,
+    COUNTRY,
+    CREATE_DATE,
+    UPDATE_DATE
+FROM CVD_CASE_MASTER
+WHERE NATIONAL_ID = :national_id;]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	national_id: vars.nationalID
+}]]]></db:input-parameters>
+		</db:select>
+		<logger level="INFO" doc:name="End Log" doc:id="14da1597-fd24-47e2-98c1-287fb2d3086f" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "after fetching case by national id database call"' />
+	</sub-flow>
+	<sub-flow name="fetch-case-reports-sub-flow" doc:id="d6012fb6-77fb-4503-a522-fcd83c2570f5" >
+		<logger level="INFO" doc:name="Start Log" doc:id="ba8618ad-e830-457f-a191-a0a9006c780e" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "Before fetching case by national id database call"' />
+		<db:select doc:name="Select Case Reports" doc:id="321ebdf6-ce55-4520-ad4e-d08c190f7e45" config-ref="Database_Config" >
+			<db:sql><![CDATA[#["$(vars.reportsDynamicQuery)"]]]></db:sql>
+		</db:select>
+		<logger level="INFO" doc:name="End Log" doc:id="b6e18eb1-6e96-49c5-a859-9888fcb81aec" message='transactionID: #[vars.transactionId]], correlationID: #[vars.correlationID], message: "after fetching case by national id database call"' />
+	</sub-flow>
+</mule>
